@@ -1,0 +1,22 @@
+# Fabric definition: describe the network once, generate everything from it.
+name: leaf-spine-ebgp
+link_block: 10.1.0.0/16    # point-to-point links are carved from this block
+link_prefix: 30
+cable_color: grey          # color used on the cable labels
+
+devices:
+  spine1: { role: spine, asn: 65000, loopback: 10.0.0.1 }
+  spine2: { role: spine, asn: 65001, loopback: 10.0.0.2 }
+  leaf1:  { role: leaf, asn: 65100, loopback: 10.0.0.3, lan_ip: 172.16.0.3/24 }
+  leaf2:  { role: leaf, asn: 65101, loopback: 10.0.0.4, lan_ip: 172.16.1.4/24 }
+  leaf3:  { role: leaf, asn: 65102, loopback: 10.0.0.5, lan_ip: 172.16.2.5/24 }
+
+# Each link lists the leaf first, then the spine.
+# The first device gets the lower address in the link subnet.
+links:
+  - [leaf1, spine1]
+  - [leaf2, spine1]
+  - [leaf3, spine1]
+  - [leaf1, spine2]
+  - [leaf2, spine2]
+  - [leaf3, spine2]
