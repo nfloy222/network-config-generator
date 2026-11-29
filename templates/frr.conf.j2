@@ -1,0 +1,45 @@
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults datacenter
+hostname {{ host }}
+log stdout
+log file /var/log/frr/frr.log informational
+service integrated-vtysh-config
+!
+{% for i in interfaces %}
+interface {{ i.name }}
+ description {{ i.description }}
+ ip address {{ i.address }}
+exit
+!
+{% endfor %}
+interface lo
+ ip address {{ loopback }}/32
+exit
+!
+router bgp {{ asn }}
+ bgp router-id {{ loopback }}
+ no bgp default ipv4-unicast
+ bgp bestpath as-path multipath-relax
+{% for n in neighbors %}
+ neighbor {{ n.ip }} remote-as {{ n.asn }}
+ neighbor {{ n.ip }} description {{ n.name }}
+{% endfor %}
+ use-underlays-nexthop-weight
+ !
+ address-family ipv4 unicast
+  network {{ loopback }}/32
+{% if lan_network %}
+  network {{ lan_network }}
+{% endif %}
+{% for n in neighbors %}
+  neighbor {{ n.ip }} activate
+  no neighbor {{ n.ip }} send-community extended
+{% endfor %}
+ exit-address-family
+exit
+!
+end
